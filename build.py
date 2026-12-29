@@ -200,6 +200,11 @@ def main():
     print("Prepared source:",src,flush=True)
     if a.prepare_only:
         return
+    # The upstream input audit enumerates tracked names and hashes working bytes.
+    # Stage the prepared source in the disposable clone, including the new Apple
+    # Music module and license, before Gradle can snapshot canonical inputs.
+    # This does not modify the outer repository or disable any audit checks.
+    run(["git", "add", "--all"], cwd=src, env=env)
     gradlew = ["bash","./gradlew","--no-daemon"]
     run(gradlew+ [":patches:generatePatchesList"],cwd=src,env=env)
     catalog = src/"patches-list.json"
