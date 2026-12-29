@@ -1,0 +1,24 @@
+{
+  "asOf": "2026-12-29",
+  "bundleVersion": "0.1.0",
+  "morpheManagerMin": "2.12.0",
+  "morphePatcher": "2.9.1",
+  "appleMusic": {
+    "package": "com.apple.android.music",
+    "versionName": "7.1.0",
+    "versionCode": 1635,
+    "upstream": "https://github.com/Nich87/nich87-patches",
+    "tag": "v1.14.0",
+    "commit": "9d175cd16c80021f6bb70cc151c16bc35a55b498",
+    "patch": "Samsung Modes and Routines support"
+  },
+  "instagram": {
+    "package": "com.instagram.android",
+    "versionName": "460.0.0.45.74",
+    "arm64VersionCode": 386614099,
+    "upstream": "https://github.com/SysAdminDoc/HushGram",
+    "tag": "v0.0.27",
+    "commit": "31d16c33a31f54e999b29beacd5a2aa730851177",
+    "patchCount": 217
+  }
+}

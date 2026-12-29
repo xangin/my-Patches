@@ -1,0 +1,4 @@
+simon-patches-*/
+dist/
+__pycache__/
+*.pyc
