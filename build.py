@@ -59,6 +59,11 @@ def prepare(root: Path, source_url: str):
         replace_once(gradle, 'contact = "https://github.com/SysAdminDoc/HushGram/issues"', f'contact = "{source_url}/issues"')
     replace_once(gradle, 'author = "SysAdminDoc"', 'author = "Simon Patches (upstream: SysAdminDoc, Nich87 and contributors)"')
     replace_once(root/"gradle.properties", "version = 0.0.27", "version = "+VERSION)
+    # Morphe 2.9.1 was republished to Maven Central under a new group.
+    # The jar is byte-for-byte identical to the pinned HushGram artifact.
+    replace_once(root/"gradle/libs.versions.toml",
+        'module = "app.morphe:morphe-patcher"',
+        'module = "io.github.morpheapp:morphe-patcher"')
     # v0.0.27 omitted two metadata hashes used by a fresh Gradle cache.
     # Checked against Maven Central's published .sha256 and downloaded bytes.
     # Preserve strict Gradle dependency verification (no broad trust exceptions).
@@ -77,6 +82,17 @@ def prepare(root: Path, source_url: str):
         '      <component group="com.google.guava" name="guava-parent" version="33.8.0-jre">\n'
         '         <artifact name="guava-parent-33.8.0-jre.pom">\n'
         '            <sha256 value="31b614120ff2858dd84fded11a96b8c00cb75abc8bfcdd14b6551050e27bcdc1" origin="Maven Central published SHA-256, verified 2026-12-29"/>\n'
+        '         </artifact>\n'
+        '      </component>\n'
+        '      <component group="io.github.morpheapp" name="morphe-patcher" version="2.9.1">\n'
+        '         <artifact name="morphe-patcher-2.9.1.jar">\n'
+        '            <sha256 value="63e2584b4c5cf69e46f67493b49c65b6396e6cf0d30e21753294f379a18f5130" origin="Identical to HushGram v0.0.27 jar, Maven Central verified 2026-12-29"/>\n'
+        '         </artifact>\n'
+        '         <artifact name="morphe-patcher-2.9.1.module">\n'
+        '            <sha256 value="bb85fcf8d8dbe78ce6ed094e1e0dab84669408fe28781519e3ef5f798c45c84d" origin="Maven Central, published SHA-1 checked, SHA-256 pinned 2026-12-29"/>\n'
+        '         </artifact>\n'
+        '         <artifact name="morphe-patcher-2.9.1.pom">\n'
+        '            <sha256 value="eed02bded52167ac84d05b66c3663230e24a81306fce25327aea284e148249ca" origin="Maven Central, published SHA-1 checked, SHA-256 pinned 2026-12-29"/>\n'
         '         </artifact>\n'
         '      </component>\n'
         '   </components>',
