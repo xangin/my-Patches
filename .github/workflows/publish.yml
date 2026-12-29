@@ -1,0 +1,77 @@
+name: Publish first tested bundle
+on:
+  workflow_run:
+    workflows: ["Build Simon Patches"]
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-simon-patches-v0.1.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main' &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Download verified build from trusted main-branch run
+        run: gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name simon-patches --dir dist
+      - name: Check publishing inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          test -f simon-patches-0.1.0.mpp
+          test -f patches-list.json
+          test -f LICENSE
+          test -f NOTICE
+          test -f LICENSE-Nich87.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 1
+          grep -Eq '^[0-9a-f]{64}  simon-patches-0\.1\.0\.mpp$' SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          jq -e '.version == "v0.1.0" and (.patches | length == 218) and (.appNames | keys == ["com.apple.android.music","com.instagram.android"])' patches-list.json
+      - name: Publish initial prerelease without replacing an existing release
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v0.1.0
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern simon-patches-0.1.0.mpp --dir existing
+            cmp dist/simon-patches-0.1.0.mpp existing/simon-patches-0.1.0.mpp
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$HEAD_SHA" --prerelease \
+              --title 'Simon Patches v0.1.0 (initial test build)' \
+              --notes 'Initial test build: 217 Instagram patches for 460.0.0.45.74 and one Apple Music Samsung Modes and Routines patch for 7.1.0 (1635). Compiled and catalog, DEX and SHA-256 checks passed; actual APK patching, installation and device behavior have not yet been tested. Unsigned patch bundle. No APKs are distributed.' \
+              dist/simon-patches-0.1.0.mpp dist/patches-list.json dist/SHA256SUMS.txt dist/LICENSE dist/NOTICE dist/LICENSE-Nich87.txt
+          fi
+      - name: Publish Morphe source metadata only after release exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v0.1.0
+          release=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json publishedAt,url,assets)
+          created=$(jq -er '.publishedAt' <<<"$release")
+          page=$(jq -er '.url' <<<"$release")
+          download=$(jq -er '.assets[] | select(.name == "simon-patches-0.1.0.mpp") | .url' <<<"$release")
+          test "$download" = "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/simon-patches-0.1.0.mpp"
+          jq -n --arg time "$created" --arg page "$page" --arg url "$download" \
+            '{created_at:$time, page_url:$page, download_url:$url, version:"0.1.0", description:"Initial test build. Apple Music 7.1.0 (1635): Samsung Modes and Routines support. Instagram 460.0.0.45.74: 217 HushGram patches. Build verified; on-device testing pending."}' > patches-bundle.json
+          endpoint="repos/$GITHUB_REPOSITORY/contents/patches-bundle.json"
+          if existing=$(gh api "$endpoint?ref=main" 2>/dev/null); then
+            jq -r '.content' <<<"$existing" | base64 --decode > existing-metadata.json
+            jq -e --arg url "$download" '.version == "0.1.0" and .download_url == $url' existing-metadata.json
+          else
+            gh api --method PUT "$endpoint" -f branch=main \
+              -f message='Publish Morphe source metadata for verified v0.1.0 test bundle' \
+              -f content="$(base64 -w0 patches-bundle.json)" >/dev/null
+          fi
