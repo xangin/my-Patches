@@ -59,6 +59,28 @@ def prepare(root: Path, source_url: str):
         replace_once(gradle, 'contact = "https://github.com/SysAdminDoc/HushGram/issues"', f'contact = "{source_url}/issues"')
     replace_once(gradle, 'author = "SysAdminDoc"', 'author = "Simon Patches (upstream: SysAdminDoc, Nich87 and contributors)"')
     replace_once(root/"gradle.properties", "version = 0.0.27", "version = "+VERSION)
+    # v0.0.27 omitted two metadata hashes used by a fresh Gradle cache.
+    # Checked against Maven Central's published .sha256 and downloaded bytes.
+    # Preserve strict Gradle dependency verification (no broad trust exceptions).
+    verification = root/"gradle/verification-metadata.xml"
+    replace_once(
+        verification,
+        '<component group="org.bouncycastle" name="bc-jdk18on-bom" version="1.80.2">',
+        '<component group="org.bouncycastle" name="bc-jdk18on-bom" version="1.80.2">\n'
+        '         <artifact name="bc-jdk18on-bom-1.80.2.module">\n'
+        '            <sha256 value="dd652f7a3141dd8ad81406ae5efc9ebeb47c99c0ab136931d1cd087bccd80474" origin="Maven Central published SHA-256, verified 2026-12-29"/>\n'
+        '         </artifact>',
+    )
+    replace_once(
+        verification,
+        '   </components>',
+        '      <component group="com.google.guava" name="guava-parent" version="33.8.0-jre">\n'
+        '         <artifact name="guava-parent-33.8.0-jre.pom">\n'
+        '            <sha256 value="31b614120ff2858dd84fded11a96b8c00cb75abc8bfcdd14b6551050e27bcdc1" origin="Maven Central published SHA-256, verified 2026-12-29"/>\n'
+        '         </artifact>\n'
+        '      </component>\n'
+        '   </components>',
+    )
     keep = root/"extensions/proguard-rules.pro"
     with keep.open("a", encoding="utf-8") as f:
         f.write("\n# Simon Patches: manifest-instantiated receiver and callbacks.\n-keep class app.voidhack.extension.applemusic.routines.** { *; }\n")
