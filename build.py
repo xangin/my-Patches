@@ -68,6 +68,28 @@ def prepare(root: Path, source_url: str):
     # Checked against Maven Central's published .sha256 and downloaded bytes.
     # Preserve strict Gradle dependency verification (no broad trust exceptions).
     verification = root/"gradle/verification-metadata.xml"
+    # HushGram's release was built on Windows. Pin matching Linux and macOS
+    # AAPT2 artifacts for the CI and local Mac builds. All four SHA-256 hashes
+    # match Google's published checksums and independently downloaded bytes.
+    aapt2_hashes = {
+        "9.1.0-14792394": {
+            "linux": "e7ae17af6e4093c771243e82d66462353de87befaac206bfb43e557ac1c34440",
+            "osx": "b58cb80ac24aa343d02316fa50a662e2710b2f9ea14fc7da6d08d9cd801cafa3",
+        },
+        "9.5.3-16666295": {
+            "linux": "fa1014cb1431622d292ef55ba870e75882ea19987bec541698b912f446a2d08f",
+            "osx": "a43df4c45549e8a877a8d61b130ee255669eec8a36064f2fc8cd58206457f2a3",
+        },
+    }
+    for aapt2_version, platforms in aapt2_hashes.items():
+        anchor = f'<component group="com.android.tools.build" name="aapt2" version="{aapt2_version}">'
+        additions = "".join(
+            f'\n         <artifact name="aapt2-{aapt2_version}-{platform}.jar">\n'
+            f'            <sha256 value="{sha256}" origin="Google Maven published SHA-256 verified 2026-12-29"/>\n'
+            '         </artifact>'
+            for platform, sha256 in platforms.items()
+        )
+        replace_once(verification, anchor, anchor + additions)
     replace_once(
         verification,
         '<component group="org.bouncycastle" name="bc-jdk18on-bom" version="1.80.2">',
