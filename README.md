@@ -15,6 +15,18 @@ Instagram：採用 HushGram v0.0.27 全部 217 個補丁（包括 Hide ads、Dow
 
 Morphe Manager 建議 2.12.0 以上。App 版號以當日公開的正式發布資料和上游支援清單交叉核對，Google Play 區域分批更新可能不同。
 
+## 手機快速加入（v0.1.0 初版測試）
+
+已發行經 GitHub Actions 編譯及檢查的 [v0.1.0](https://github.com/xangin/my-Patches/releases/tag/v0.1.0)。在 Morphe Manager → Sources → + → Remote 貼入：
+
+```
+https://github.com/xangin/my-Patches
+```
+
+也可用 [在 Morphe 開啟來源](https://morphe.software/add-source?github=xangin/my-Patches)，或下載 [simon-patches-0.1.0.mpp](https://github.com/xangin/my-Patches/releases/download/v0.1.0/simon-patches-0.1.0.mpp) 後由 Local 匯入。
+
+本初版沒有補丁包簽章，已通過編譯、目錄、DEX 與 SHA-256 驗證，但尚未測試手機 APK 修補、安裝與實際操作。請先測試再作日常使用。
+
 ## 編譯（macOS/Linux）
 
 需要 Git、Python 3.9+、JDK 21、Android SDK（platforms;android-37.0、build-tools;37.0.0）及網路。先確認：
@@ -41,11 +53,11 @@ python3 build.py --prepare-only
 
 ## GitHub Actions
 
-推送至 main 後自動編譯，也可在 [Actions → Build Simon Patches](https://github.com/xangin/my-Patches/actions) 手動執行。編譯與驗證成功才上傳 simon-patches artifact。這不會自動公開 Release，也不需要 PAT。若要發布為可自動更新 Remote Source，需在自己的 repo 發行驗證成功的 MPP，並另外配置該 Release 的 patches-bundle.json 與自己的補丁簽章/更新流程；不要用上游簽章或上游更新 URL 發布修改版。Local source 不需要此步。
+推送至 main 後自動編譯，也可在 [Actions → Build Simon Patches](https://github.com/xangin/my-Patches/actions) 手動執行。編譯與驗證成功才上傳 simon-patches artifact；獨立的發行 workflow 從成功的 main 分支編譯取得已驗證檔案，發布 v0.1.0 測試版及 Morphe 使用的 patches-bundle.json。不需要 PAT。不覆寫同版已發行檔；後續版本需調整版本與發行流程，並重新驗證相容性。不要用上游簽章或上游更新 URL 發布修改版。
 
 ## 手機安裝和驗收
 
-1. Morphe Manager → Settings → Patch sources → Local，匯入編譯輸出的 MPP。設定 Expert mode 檢查 App 和補丁清單。
+1. Morphe Manager → Sources → + → Remote，加入本 repo；或由 Local 匯入 MPP。設定 Expert mode 檢查 App 和補丁清單。
 2. 使用從可信任來源取得的原版 APK/APKM，核對 package、versionName/versionCode 及原始簽章。不要從來路不明的網站下載帶修改的 APK。
 3. 選 Apple Music 7.1.0，清單應僅顯示 Samsung Modes and Routines support。
 4. Patch 後以現有 Morphe APK 簽章安裝；如原 App 使用不同簽章，Android 不能直接覆蓋，先備份及確認帳號復原方式。保留現有 Morphe keystore。
@@ -70,6 +82,6 @@ python3 build.py --prepare-only
 
 ## 本次驗證狀態
 
-已從 GitHub 官方公開 repo 確認上游 patch、receiver、版本及 HushGram catalog，並準備合併 source overlay。這個交付是原始碼及編譯流程，不是可直接匯入的已編譯 MPP；仍須在可連 GitHub、Gradle/Maven 的環境完成 build，並實機驗收。
-
-本地檢查：Python 語法檢查通過；以 v0.0.27 上游實際 build.gradle、BundleVerifier、Gradle 設定、NOTICE 及 patch catalog 的名稱與版本資料做 overlay 測試，通過；218 筆 catalog 檢查及拒絕 Beta 的負向測試通過。由於目前工作環境對 GitHub 的 Git TLS 連線失敗，未執行完整 Gradle/Android build，也未在手機上實測修補結果。
+- [GitHub Actions 編譯成功](https://github.com/xangin/my-Patches/actions/runs/52470927162)：218 個補丁的 catalog、相容版本、DEX、bundle index、SHA-256 與上游打包驗證通過。
+- [發行及來源索引建立成功](https://github.com/xangin/my-Patches/actions/runs/52471533796)：v0.1.0 測試版及 patches-bundle.json 已發布。
+- 尚未在手機上驗證實際 APK patch、安裝、三星 Modes and Routines 或 Instagram 功能，不保證全部功能正常。
