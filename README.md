@@ -17,7 +17,7 @@ Morphe Manager 建議 2.12.0 以上。App 版號以當日公開的正式發布�
 
 ## 編譯（macOS/Linux）
 
-需要 Git、Python 3.9+、JDK 21、Android SDK（platforms;android-37）及網路。先確認：
+需要 Git、Python 3.9+、JDK 21、Android SDK（platforms;android-37.0、build-tools;37.0.0）及網路。先確認：
 
 ```bash
 java -version
